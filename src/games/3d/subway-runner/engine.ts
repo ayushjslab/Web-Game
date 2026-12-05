@@ -378,6 +378,7 @@ export class SubwayRunnerEngine {
     } else if (this.action !== "fall") {
       this.player.root.scale.y = THREE.MathUtils.damp(this.player.root.scale.y, 1, 12, delta);
     }
+    this.player.shadow.position.y = .018 - this.vertical;
     this.player.shadow.scale.setScalar(clamp(1 - this.vertical * .085, .35, 1));
     (this.player.shadow.material as THREE.MeshBasicMaterial).opacity = clamp(.34 - this.vertical * .045, .07, .34);
     this.hoverboard.visible = this.hoverboardActive;
