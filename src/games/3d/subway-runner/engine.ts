@@ -596,6 +596,17 @@ export class SubwayRunnerEngine {
     (hoodie.material as THREE.MeshStandardMaterial).color.set(this.skins[this.skinIndex]);
   }
 
+  cycleBoard(): void {
+    const board = this.hoverboardGroup.children[0];
+    if (!(board instanceof THREE.Mesh)) return;
+    const colors = ["#20c9e8", "#ffbd45", "#bb75ff"];
+    const material = board.material;
+    if (material instanceof THREE.MeshStandardMaterial) {
+      const current = colors.findIndex((color) => material.color.equals(new THREE.Color(color)));
+      material.color.set(colors[(current + 1 + colors.length) % colors.length]);
+    }
+  }
+
   private acquireCoin(): Coin | null {
     return this.coins.find((coin) => !coin.active) ?? null;
   }
@@ -617,7 +628,7 @@ export class SubwayRunnerEngine {
   private spawnObstacle(lane: number, z: number, kind: ObstacleKind): void {
     const obstacle = this.obstacles.find((item) => !item.active);
     if (!obstacle) return;
-    obstacle.active = true; obstacle.lane = lane; obstacle.z = z; obstacle.kind = kind;
+    obstacle.active = true; obstacle.lane = lane; obstacle.z = z; obstacle.kind = kind; obstacle.warningAt = 0;
     obstacle.root.position.set(LANES[lane], 0, z); obstacle.root.visible = true;
     const parts = obstacle.root.userData as { train: THREE.Group; low: THREE.Group; high: THREE.Group };
     parts.train.visible = kind === "train";
