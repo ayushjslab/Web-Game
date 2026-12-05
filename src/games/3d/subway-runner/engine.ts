@@ -228,6 +228,7 @@ export class SubwayRunnerEngine {
   start(): void {
     if (this.disposed || this.status === "running") return;
     this.audio.unlock();
+    this.audio.play("start");
     this.status = "running";
     this.options.onStart();
     this.emitHud();
