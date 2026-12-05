@@ -25,31 +25,42 @@ function pieceGlyph(piece: string): string {
   return glyphs[piece] ?? "·";
 }
 
+let sharedAudioContext: AudioContext | null = null;
+
 function playSynth(kind: "move" | "capture" | "check" | "castle" | "promote"): void {
   if (typeof window === "undefined") return;
   const AudioContextClass = window.AudioContext;
   if (!AudioContextClass) return;
-  const context = new AudioContextClass();
-  const now = context.currentTime;
-  const oscillator = context.createOscillator();
-  const gain = context.createGain();
-  oscillator.connect(gain);
-  gain.connect(context.destination);
-  const settings = {
-    move: { wave: "triangle" as OscillatorType, start: 210, end: 125, duration: 0.075, volume: 0.12 },
-    capture: { wave: "sine" as OscillatorType, start: 105, end: 48, duration: 0.18, volume: 0.2 },
-    check: { wave: "sine" as OscillatorType, start: 660, end: 880, duration: 0.28, volume: 0.12 },
-    castle: { wave: "triangle" as OscillatorType, start: 280, end: 190, duration: 0.13, volume: 0.13 },
-    promote: { wave: "sine" as OscillatorType, start: 440, end: 990, duration: 0.34, volume: 0.14 },
-  }[kind];
-  oscillator.type = settings.wave;
-  oscillator.frequency.setValueAtTime(settings.start, now);
-  oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, settings.end), now + settings.duration);
-  gain.gain.setValueAtTime(settings.volume, now);
-  gain.gain.exponentialRampToValueAtTime(0.001, now + settings.duration);
-  oscillator.start(now);
-  oscillator.stop(now + settings.duration + 0.02);
-  oscillator.onended = () => { void context.close(); };
+  try {
+    sharedAudioContext ??= new AudioContextClass();
+    const context = sharedAudioContext;
+    if (context.state === "suspended") void context.resume();
+    const now = context.currentTime;
+    const oscillator = context.createOscillator();
+    const gain = context.createGain();
+    oscillator.connect(gain);
+    gain.connect(context.destination);
+    const settings = {
+      move: { wave: "triangle" as OscillatorType, start: 210, end: 125, duration: 0.075, volume: 0.12 },
+      capture: { wave: "sine" as OscillatorType, start: 105, end: 48, duration: 0.18, volume: 0.2 },
+      check: { wave: "sine" as OscillatorType, start: 660, end: 880, duration: 0.28, volume: 0.12 },
+      castle: { wave: "triangle" as OscillatorType, start: 280, end: 190, duration: 0.13, volume: 0.13 },
+      promote: { wave: "sine" as OscillatorType, start: 440, end: 990, duration: 0.34, volume: 0.14 },
+    }[kind];
+    oscillator.type = settings.wave;
+    oscillator.frequency.setValueAtTime(settings.start, now);
+    oscillator.frequency.exponentialRampToValueAtTime(Math.max(35, settings.end), now + settings.duration);
+    gain.gain.setValueAtTime(settings.volume, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + settings.duration);
+    oscillator.start(now);
+    oscillator.stop(now + settings.duration + 0.02);
+    oscillator.onended = () => {
+      oscillator.disconnect();
+      gain.disconnect();
+    };
+  } catch {
+    // Audio is an enhancement; a browser audio failure must not interrupt a chess move.
+  }
 }
 
 function formatAdvantage(value: number): string {
@@ -63,6 +74,9 @@ export function ChessGame() {
   const chessRef = useRef<Chess>(new Chess());
   const lastMoveRef = useRef<LastMove | null>(null);
   const botTimerRef = useRef<number | null>(null);
+  const botWorkerRef = useRef<Worker | null>(null);
+  const botRequestRef = useRef(0);
+  const [botError, setBotError] = useState<string | null>(null);
   const [fen, setFen] = useState(chessRef.current.fen());
   const [mode, setMode] = useState<Mode>("bot");
   const [difficulty, setDifficulty] = useState<Difficulty>("tactical");
@@ -169,6 +183,7 @@ export function ChessGame() {
     chessRef.current = new Chess();
     lastMoveRef.current = null;
     setMode(nextMode);
+    setBotError(null);
     setStarted(true);
     setSelected(null);
     setLegalTargets([]);
@@ -186,6 +201,7 @@ export function ChessGame() {
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
     chessRef.current = new Chess();
     lastMoveRef.current = null;
+    setBotError(null);
     setSelected(null);
     setLegalTargets([]);
     setPendingPromotion(null);
@@ -243,19 +259,41 @@ export function ChessGame() {
   }, [selected, legalTargets, checkSquare, hovered]);
 
   useEffect(() => {
-    if (!isBotTurn) return;
+    const worker = new Worker(new URL("./chess-bot.worker.ts", import.meta.url), { type: "module" });
+    botWorkerRef.current = worker;
+    worker.onmessage = (event: MessageEvent<{
+      requestId: number;
+      fen: string;
+      move: { from: Square; to: Square; promotion?: Promotion } | null;
+    }>) => {
+      const result = event.data;
+      if (result.requestId !== botRequestRef.current) return;
+      if (chessRef.current.fen() !== result.fen || chessRef.current.isGameOver()) return;
+      if (result.move) commitMoveRef.current(result.move.from, result.move.to, result.move.promotion);
+    };
+    worker.onerror = () => {
+      setBotError("The chess engine could not start. Refresh the game to retry.");
+    };
+    return () => {
+      botRequestRef.current += 1;
+      worker.terminate();
+      if (botWorkerRef.current === worker) botWorkerRef.current = null;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isBotTurn || botError) return;
     const snapshot = chessRef.current.fen();
+    const requestId = ++botRequestRef.current;
     botTimerRef.current = window.setTimeout(() => {
       if (chessRef.current.fen() !== snapshot || chessRef.current.isGameOver()) return;
-      const legal = chessRef.current.moves({ verbose: true });
-      if (legal.length === 0) return;
-      const move = chooseBotMove(snapshot, difficulty);
-      if (move) commitMove(move.from, move.to, move.promotion as Promotion | undefined);
-    }, 120);
+      botWorkerRef.current?.postMessage({ fen: snapshot, difficulty, requestId });
+    }, 520);
     return () => {
       if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
+      botRequestRef.current += 1;
     };
-  }, [isBotTurn, fen, difficulty, commitMove]);
+  }, [isBotTurn, fen, difficulty, botError]);
 
   useEffect(() => () => {
     if (botTimerRef.current !== null) window.clearTimeout(botTimerRef.current);
@@ -309,6 +347,8 @@ export function ChessGame() {
         </div>
       </div>
 
+      {botError && <div role="alert" className="absolute left-1/2 top-1/2 z-30 -translate-x-1/2 rounded-xl border border-rose-300/25 bg-[#240f18]/95 px-4 py-3 text-center text-xs text-rose-100 shadow-2xl">{botError}</div>}
+
       <div className="absolute bottom-6 left-5 z-10 hidden max-w-[35vw] sm:block">
         <div className="flex items-center gap-2 text-[10px] font-medium tracking-[.16em] text-white/35">
           <span className={`h-1.5 w-1.5 rounded-full ${gameOver ? "bg-amber-300" : "bg-emerald-400 shadow-[0_0_9px_#34d399]"}`} />
@@ -344,7 +384,7 @@ export function ChessGame() {
 
       <div className="absolute bottom-[5.7rem] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border border-white/10 bg-black/35 px-4 py-2 text-[10px] font-semibold tracking-[.16em] text-white/55 backdrop-blur-xl sm:bottom-24">
         <span className={`mr-2 inline-block h-1.5 w-1.5 rounded-full align-middle ${gameOver ? "bg-amber-300" : "bg-cyan-300"}`} />
-        {isBotTurn ? "ENGINE CALCULATING…" : status.toUpperCase()}
+        {botError ? "ENGINE UNAVAILABLE" : isBotTurn ? "ENGINE THINKING…" : status.toUpperCase()}
       </div>
 
       {!started && (
