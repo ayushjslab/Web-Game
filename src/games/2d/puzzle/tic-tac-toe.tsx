@@ -1,4 +1,4 @@
- "use client";
+"use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
@@ -57,7 +57,7 @@ export function TicTacToe() {
   const [winner, setWinner] = useState<Result>(null);
   const [scores, setScores] = useState<Scores>(EMPTY_SCORES);
   const [round, setRound] = useState(1);
-  const [thinking, setThinking] = useState(false);
+  const thinking = mode === "bot" && turn === "O" && !winner;
 
   const winningLine: readonly number[] = useMemo(() => {
     const line = WIN_LINES.find(([a, b, c]) => winner && winner !== "draw" && board[a] === winner && board[b] === winner && board[c] === winner);
@@ -78,7 +78,6 @@ export function TicTacToe() {
         O: currentScores.O + (result === "O" ? 1 : 0),
         draws: currentScores.draws + (result === "draw" ? 1 : 0),
       }));
-      setThinking(false);
     } else {
       setTurn(mark === "X" ? "O" : "X");
     }
@@ -86,7 +85,6 @@ export function TicTacToe() {
 
   useEffect(() => {
     if (mode !== "bot" || turn !== "O" || winner || board.every(Boolean)) return;
-    setThinking(true);
     const timer = window.setTimeout(() => {
       const move = getBotMove(board);
       if (move >= 0) applyMove(move, "O");
@@ -103,7 +101,6 @@ export function TicTacToe() {
     setBoard(Array(9).fill(null));
     setWinner(null);
     setTurn("X");
-    setThinking(false);
     setRound((value) => value + 1);
   }
 
