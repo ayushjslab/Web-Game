@@ -30,7 +30,7 @@ type PoolItem = {
   active: boolean;
   lane: number;
   z: number;
-  kind?: "barrier" | "overhead";
+  kind?: "barrier" | "overhead" | "train";
   value?: number;
   phase: number;
 };
@@ -56,6 +56,9 @@ export class SubwayRunnerEngine {
   private readonly coinGroup = new THREE.Group();
   private readonly obstacleGroup = new THREE.Group();
   private readonly powerGroup = new THREE.Group();
+  private readonly trainGroup = new THREE.Group();
+  private readonly trains: PoolItem[] = [];
+  private ridingTrain: PoolItem | null = null;
   private readonly dust: THREE.Points;
   private readonly hoverboard: THREE.Group;
   private readonly powerTimes: Partial<Record<RunnerPowerUp, number>> = {};
@@ -113,7 +116,7 @@ export class SubwayRunnerEngine {
     this.scene.add(rim);
 
     this.scene.add(this.world);
-    this.world.add(this.scenery, this.coinGroup, this.obstacleGroup, this.powerGroup);
+    this.world.add(this.scenery, this.coinGroup, this.obstacleGroup, this.powerGroup, this.trainGroup);
     this.buildWorld();
     this.player = createCharacter(this.materials);
     this.player.root.position.set(0, 0, 3.2);
@@ -142,6 +145,11 @@ export class SubwayRunnerEngine {
       const root = createObstacle(this.materials, kind);
       root.visible = false; this.obstacleGroup.add(root);
       this.obstacles.push({ root, active: false, lane: 1, z: -90, kind, phase: i });
+    }
+    for (let i = 0; i < 4; i += 1) {
+      const root = createTrainCar(this.materials, 15);
+      root.visible = false; this.trainGroup.add(root);
+      this.trains.push({ root, active: false, lane: 1, z: -130, phase: i, kind: "train" });
     }
     for (let i = 0; i < 8; i += 1) {
       const root = createPowerup(this.materials, ["#32d7ff", "#f5b93c", "#78ee9d"][i % 3]);
@@ -245,9 +253,9 @@ export class SubwayRunnerEngine {
     this.laneTarget = 1; this.laneX = 0; this.vertical = 0; this.verticalVelocity = 0;
     this.action = "run"; this.distance = 0; this.collected = 0; this.speed = 18;
     this.spawnTimer = 0; this.actionTimer = 0; this.stumble = 0;
-    this.hoverboardActive = false; this.hoverboards = 3;
+    this.hoverboardActive = false; this.hoverboards = 3; this.ridingTrain = null;
     for (const key of Object.keys(this.powerTimes) as RunnerPowerUp[]) delete this.powerTimes[key];
-    for (const item of [...this.coins, ...this.obstacles, ...this.powerups]) {
+    for (const item of [...this.coins, ...this.obstacles, ...this.powerups, ...this.trains]) {
       item.active = false; item.root.visible = false;
     }
     this.player.root.position.set(0, 0, 3.2);
@@ -273,6 +281,7 @@ export class SubwayRunnerEngine {
     if (this.action === "jump" || this.action === "jetpack") {
       this.verticalVelocity = -25; this.audio.play("whoosh"); return;
     }
+    if (this.action === "roof") { this.ridingTrain = null; this.vertical = 0; }
     this.action = "slide"; this.actionTimer = 0; this.audio.play("slide");
   }
 
@@ -316,10 +325,18 @@ export class SubwayRunnerEngine {
 
   private spawnWorld(): void {
     const lane = Math.floor(Math.random() * 3);
-    const obstacle = this.obstacles.find((item) => !item.active);
-    if (obstacle) {
+    if (Math.random() < .16) {
+      const train = this.trains.find((item) => !item.active);
+      if (train) {
+        train.active = true; train.lane = lane; train.z = -130;
+        train.root.position.set(LANES[lane], 0, train.z); train.root.visible = true;
+      }
+    } else {
+      const obstacle = this.obstacles.find((item) => !item.active);
+      if (obstacle) {
       obstacle.active = true; obstacle.lane = lane; obstacle.z = -112;
-      obstacle.root.position.set(LANES[lane], 0, obstacle.z); obstacle.root.visible = true;
+        obstacle.root.position.set(LANES[lane], 0, obstacle.z); obstacle.root.visible = true;
+      }
     }
 
     const coinLane = Math.random() > .55 ? lane : Math.floor(Math.random() * 3);
@@ -344,11 +361,12 @@ export class SubwayRunnerEngine {
 
   private updateCharacter(delta: number, now: number): void {
     const phase = now * (8 + this.speed * .18);
-    const running = this.status === "running" && this.action === "run";
+    const running = this.status === "running" && (this.action === "run" || this.action === "roof");
     this.laneX = THREE.MathUtils.damp(this.laneX, LANES[this.laneTarget], 13, delta);
     this.player.root.position.x = this.laneX;
     this.player.root.position.y = this.vertical;
     this.player.root.rotation.z = THREE.MathUtils.damp(this.player.root.rotation.z, (LANES[this.laneTarget] - this.laneX) * -.075, 9, delta);
+    if (this.action === "roof") this.vertical = 3.35;
     if (running) {
       this.player.leftLeg.rotation.x = Math.sin(phase) * .8;
       this.player.rightLeg.rotation.x = -Math.sin(phase) * .8;
@@ -406,6 +424,23 @@ export class SubwayRunnerEngine {
     for (const track of this.tracks) {
       track.position.z += move;
       if (track.position.z > 53) track.position.z -= 152;
+    }
+    for (const train of this.trains) {
+      if (!train.active) continue;
+      train.z += move; train.root.position.z = train.z;
+      if (train.z > 17) {
+        train.active = false; train.root.visible = false;
+        if (this.ridingTrain === train) { this.ridingTrain = null; this.vertical = 0; this.action = "run"; }
+        continue;
+      }
+      if (this.ridingTrain === train) {
+        if (train.lane !== this.laneTarget) { this.ridingTrain = null; this.vertical = 0; this.action = "run"; }
+        else this.vertical = 3.35;
+      } else if (train.lane === this.laneTarget && train.z > -6.2 && train.z < 10.8) {
+        if (this.action === "jump" && this.vertical > 2.45) {
+          this.ridingTrain = train; this.action = "roof"; this.vertical = 3.35; this.verticalVelocity = 0;
+        } else this.hitObstacle(train);
+      }
     }
     for (const item of this.obstacles) {
       if (!item.active) continue;
