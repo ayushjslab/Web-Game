@@ -32,6 +32,7 @@ export function SubwayRunnerGame() {
   const lastSpaceRef = useRef(0);
   const [hud, setHud] = useState<RunnerHudState>(INITIAL_HUD);
   const [skin, setSkin] = useState(0);
+  const [boardStyle, setBoardStyle] = useState(0);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [highScore, setHighScore] = useState(0);
 
@@ -81,6 +82,11 @@ export function SubwayRunnerGame() {
   const cycleCharacter = useCallback(() => {
     setSkin((current) => (current + 1) % 3);
     engineRef.current?.cycleSkin();
+  }, []);
+
+  const cycleBoard = useCallback(() => {
+    setBoardStyle((current) => (current + 1) % 3);
+    engineRef.current?.cycleBoard();
   }, []);
 
   const handleKeyDown = useCallback((event: KeyboardEvent) => {
@@ -216,9 +222,14 @@ export function SubwayRunnerGame() {
               </div>
             )}
             {isReady && (
-              <button onClick={cycleCharacter} className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[10px] font-black tracking-[.18em] text-white/80 transition hover:bg-white/10">
-                <span className="h-3 w-3 rounded-full" style={{ background: ["#ed6a3a", "#45a9d7", "#b36bd1"][skin] }} /> RUNNER STYLE {skin + 1}/3 · CHANGE
-              </button>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+                <button onClick={cycleCharacter} className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-[10px] font-black tracking-[.14em] text-white/80 transition hover:bg-white/10">
+                  <span className="h-3 w-3 rounded-full" style={{ background: ["#ed6a3a", "#45a9d7", "#b36bd1"][skin] }} /> RUNNER {skin + 1}/3
+                </button>
+                <button onClick={cycleBoard} className="inline-flex items-center gap-2 rounded-full border border-cyan-200/20 bg-cyan-300/5 px-4 py-2 text-[10px] font-black tracking-[.14em] text-cyan-100/85 transition hover:bg-cyan-300/10">
+                  <Shield size={13} /> BOARD {boardStyle + 1}/3
+                </button>
+              </div>
             )}
             <button onClick={isPaused ? togglePause : isCrashed ? restart : start} className="mt-6 flex w-full items-center justify-center gap-3 rounded-2xl bg-[linear-gradient(110deg,#ffb33d,#ff713b)] px-6 py-4 text-sm font-black tracking-[.2em] text-[#28180d] shadow-[0_12px_34px_rgba(255,139,53,.24)] transition hover:brightness-110 active:scale-[.98]">
               {isCrashed ? <RotateCcw size={17} /> : isPaused ? <Play size={17} /> : <Play size={17} />}
