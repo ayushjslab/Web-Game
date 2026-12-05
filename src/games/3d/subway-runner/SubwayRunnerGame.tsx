@@ -44,6 +44,7 @@ export function SubwayRunnerGame() {
   const lastTapRef = useRef(0);
   const [hud, setHud] = useState<RunnerHudState>(INITIAL_HUD);
   const [highScore, setHighScore] = useState(0);
+  const [totalCoins, setTotalCoins] = useState(0);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [muted, setMuted] = useState(false);
   const [skin, setSkin] = useState(0);
@@ -53,6 +54,8 @@ export function SubwayRunnerGame() {
     try {
       const value = Number(window.localStorage.getItem("metro-dash-best") ?? 0);
       setHighScore(Number.isFinite(value) ? value : 0);
+      const savedCoins = Number(window.localStorage.getItem("metro-dash-total-coins") ?? 0);
+      setTotalCoins(Number.isFinite(savedCoins) ? savedCoins : 0);
     } catch { setHighScore(0); }
   }, []);
 
@@ -63,11 +66,16 @@ export function SubwayRunnerGame() {
     try {
       engine = new SubwayRunnerEngine(canvas, {
         onHud: setHud,
-        onCrash: (value) => {
+        onCrash: (value, coins) => {
           setFinalScore(value);
           setHighScore((previous) => {
             const next = Math.max(previous, value);
             try { window.localStorage.setItem("metro-dash-best", String(next)); } catch { /* Local storage is optional. */ }
+            return next;
+          });
+          setTotalCoins((previous) => {
+            const next = previous + coins;
+            try { window.localStorage.setItem("metro-dash-total-coins", String(next)); } catch { /* Local storage is optional. */ }
             return next;
           });
         },
@@ -107,11 +115,11 @@ export function SubwayRunnerGame() {
     switch (event.key.toLowerCase()) {
       case "arrowleft": case "a": event.preventDefault(); engineRef.current?.moveLane(-1); break;
       case "arrowright": case "d": event.preventDefault(); engineRef.current?.moveLane(1); break;
-      case "arrowup": case "w": case " ": event.preventDefault(); if (hud.status !== "running") start(); else engineRef.current?.jump(); break;
+      case "arrowup": case "w": case " ": event.preventDefault(); if (hud.status === "crashed") restart(); else if (hud.status !== "running") start(); else engineRef.current?.jump(); break;
       case "arrowdown": case "s": event.preventDefault(); engineRef.current?.fastDrop(); break;
       case "escape": case "p": event.preventDefault(); togglePause(); break;
     }
-  }, [hud.status, start, togglePause]);
+  }, [hud.status, restart, start, togglePause]);
 
   useEffect(() => {
     window.addEventListener("keydown", onKeyDown, { passive: false });
