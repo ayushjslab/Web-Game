@@ -291,10 +291,10 @@ export function ChessGame() {
       </div>
 
       <div className="absolute left-5 top-24 z-10 w-[min(250px,42vw)] sm:left-8 sm:top-28">
-        <PlayerBadge name={whiteName} side="WHITE" active={whiteActive} score={whiteAdvantage} bot={false} />
+        <PlayerBadge name={whiteName} side="WHITE" active={whiteActive} score={whiteAdvantage} captured={material.whiteCount} bot={false} />
       </div>
       <div className="absolute right-5 top-24 z-10 w-[min(250px,42vw)] sm:right-8 sm:top-28">
-        <PlayerBadge name={blackName} side="BLACK" active={blackActive} score={blackAdvantage} bot={mode === "bot"} />
+        <PlayerBadge name={blackName} side="BLACK" active={blackActive} score={blackAdvantage} captured={material.blackCount} bot={mode === "bot"} />
       </div>
 
       <div className="absolute bottom-28 left-1/2 z-10 w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 sm:bottom-8">
@@ -398,13 +398,13 @@ export function ChessGame() {
   );
 }
 
-function PlayerBadge({ name, side, active, score, bot }: { name: string; side: "WHITE" | "BLACK"; active: boolean; score: string; bot: boolean }) {
+function PlayerBadge({ name, side, active, score, captured, bot }: { name: string; side: "WHITE" | "BLACK"; active: boolean; score: string; captured: number; bot: boolean }) {
   return (
     <div className={`rounded-2xl border px-3 py-3 shadow-[0_16px_55px_rgba(0,0,0,.28)] backdrop-blur-xl transition sm:px-4 ${active ? "border-amber-200/35 bg-[#121724]/85 shadow-[0_0_32px_rgba(226,182,105,.08)]" : "border-white/10 bg-[#090e18]/65"}`}>
       <div className="flex items-center gap-2.5">
         <div className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl border text-sm ${side === "WHITE" ? "border-white/25 bg-white/10 text-white" : "border-violet-300/20 bg-violet-300/10 text-violet-200"}`}>{bot ? <Bot size={17} /> : side === "WHITE" ? "♔" : "♚"}</div>
         <div className="min-w-0 flex-1"><p className="truncate text-[10px] font-bold tracking-[.12em] text-white/85 sm:text-[11px]">{name}</p><p className="mt-0.5 text-[9px] font-medium tracking-[.18em] text-white/35">{side} SIDE</p></div>
-        <div className="text-right"><p className={`font-mono text-sm font-bold ${score === "EVEN" ? "text-white/45" : "text-emerald-300"}`}>{score}</p><p className="text-[8px] tracking-widest text-white/25">MATERIAL</p></div>
+        <div className="text-right"><p className={`font-mono text-sm font-bold ${score === "EVEN" ? "text-white/45" : "text-emerald-300"}`}>{score}</p><p className="text-[8px] tracking-widest text-white/25">{captured} CAPTURED</p></div>
       </div>
       <div className="mt-2 flex items-center gap-1.5"><span className={`h-1.5 w-1.5 rounded-full ${active ? "animate-pulse bg-amber-200 shadow-[0_0_9px_#f4d28b]" : "bg-white/15"}`} /><span className="text-[8px] font-bold tracking-[.18em] text-white/35">{active ? "ACTIVE TURN" : "STANDING BY"}</span></div>
     </div>

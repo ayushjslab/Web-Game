@@ -106,13 +106,13 @@ export function getPieceViews(chess: Chess): PieceView[] {
   return result;
 }
 
-export function getMaterialBalance(chess: Chess): { white: number; black: number } {
-  const balance = { white: 0, black: 0 };
+export function getMaterialBalance(chess: Chess): { white: number; black: number; whiteCount: number; blackCount: number } {
+  const balance = { white: 0, black: 0, whiteCount: 0, blackCount: 0 };
   chess.history({ verbose: true }).forEach((move) => {
     if (!move.captured) return;
     const value = VALUES[move.captured];
-    if (move.color === "w") balance.white += value;
-    else balance.black += value;
+    if (move.color === "w") { balance.white += value; balance.whiteCount += 1; }
+    else { balance.black += value; balance.blackCount += 1; }
   });
   return balance;
 }
