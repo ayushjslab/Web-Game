@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { ChessScene, type CameraPreset, type ChessTheme } from "./chess-scene";
 import {
-  chooseBotMove, getGameStatus, getLegalMoves, getMaterialBalance, getPieceViews, type Difficulty, type LastMove,
+  getGameStatus, getLegalMoves, getMaterialBalance, getPieceViews, type Difficulty, type LastMove,
 } from "./chess-engine";
 
 type Mode = "bot" | "local";
@@ -34,7 +34,7 @@ function playSynth(kind: "move" | "capture" | "check" | "castle" | "promote"): v
   try {
     sharedAudioContext ??= new AudioContextClass();
     const context = sharedAudioContext;
-    if (context.state === "suspended") void context.resume();
+    if (context.state === "suspended") void context.resume().catch(() => undefined);
     const now = context.currentTime;
     const oscillator = context.createOscillator();
     const gain = context.createGain();
