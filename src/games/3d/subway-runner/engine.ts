@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RunnerAudio } from "./audio";
-import type { RunnerEngineOptions, RunnerHudState, RunnerPowerUp, RunnerStatus } from "./types";
+import type { RunnerEngineOptions, RunnerHudState, RunnerPowerUp } from "./types";
 
 const LANES = [-3.15, 0, 3.15] as const;
 const TRACK_LENGTH = 112;
@@ -243,8 +243,6 @@ export class SubwayRunnerEngine {
   private readonly particleMaterials = new Map<string, THREE.MeshBasicMaterial>();
   private readonly coinLights: THREE.PointLight[] = [];
   private readonly playerLight = new THREE.PointLight("#ff9b45", 0, 5);
-  private readonly trainPool: THREE.Group[] = [];
-  private readonly skyline: THREE.Group[] = [];
   private readonly powerupMeshes = new Map<RunnerPowerUp, THREE.Group>();
   private raf = 0;
   private disposed = false;
@@ -260,7 +258,6 @@ export class SubwayRunnerEngine {
   private score = 0;
   private coinsCollected = 0;
   private speed = 18;
-  private elapsed = 0;
   private spawnTimer = 0;
   private hudTimer = 0;
   private stumble = 0;
@@ -268,8 +265,6 @@ export class SubwayRunnerEngine {
   private hoverboard = false;
   private hoverboardGroup = new THREE.Group();
   private activePowerUps: Partial<Record<RunnerPowerUp, number>> = {};
-  private lastCoinAt = 0;
-  private combo = 0;
   private skinIndex = 0;
   private readonly skins = ["#ed6a3a", "#45a9d7", "#b36bd1"];
   private readonly tempVector = new THREE.Vector3();
@@ -506,7 +501,6 @@ export class SubwayRunnerEngine {
     this.score = 0;
     this.coinsCollected = 0;
     this.speed = 18;
-    this.elapsed = 0;
     this.spawnTimer = 0;
     this.hudTimer = 0;
     this.stumble = 0;
@@ -515,7 +509,7 @@ export class SubwayRunnerEngine {
     this.hoverboardGroup.visible = false;
     this.activePowerUps = {};
     this.audio.resetCombo();
-    this.player.root.position.set(0, 0, 3.2);
+    this.player.root.position.set(0, 0.35, 3.2);
     this.player.root.rotation.set(0, 0, 0);
     this.player.root.scale.set(1, 1, 1);
     this.player.torso.rotation.set(0, 0, 0);
@@ -864,7 +858,6 @@ export class SubwayRunnerEngine {
     const delta = Math.min(this.clock.getDelta(), 0.04);
     const now = this.clock.elapsedTime;
     if (this.status === "running") {
-      this.elapsed += delta;
       this.distance += this.speed * delta * 0.7;
       this.speed = Math.min(36, 18 + this.distance * 0.0015);
       this.spawnTimer += delta;
@@ -908,16 +901,6 @@ export class SubwayRunnerEngine {
 
   getAudio(): RunnerAudio {
     return this.audio;
-  }
-
-  getHudSnapshot(): RunnerHudState {
-    const multiplier = this.activePowerUps.multiplier ? 2 : 1;
-    return {
-      status: this.status, score: Math.floor(this.score + this.distance * 1.7) * multiplier,
-      coins: this.coinsCollected, distance: Math.floor(this.distance), speed: Math.round(this.speed * 3.6),
-      multiplier, powerUps: { ...this.activePowerUps }, hoverboard: this.hoverboard,
-      highScore: Math.floor(this.score + this.distance * 1.7),
-    };
   }
 
   dispose(): void {
