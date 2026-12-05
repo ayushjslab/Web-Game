@@ -211,7 +211,7 @@ export function SubwayRunnerGame() {
                   <div className="mx-auto mt-4 inline-flex -skew-x-12 items-center gap-4 rounded-lg border border-white/10 bg-black/25 px-4 py-2 text-left">
                     <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">BEST SCORE</div><div className="text-lg font-black tabular-nums">{formatScore(highScore)}</div></div>
                     <div className="h-7 w-px bg-white/15" />
-                    <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">RUN COINS</div><div className="text-lg font-black tabular-nums text-amber-200">{hud.coins}</div></div>
+                    <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">TOTAL COINS</div><div className="text-lg font-black tabular-nums text-amber-200">{totalCoins}</div></div>
                   </div>
                   <div className="mt-5 flex items-center justify-center gap-2">
                     <button onClick={() => { setSkin((value) => (value + 1) % 3); engineRef.current?.cycleSkin(); }} className="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-[9px] font-black tracking-widest text-white/80">RUNNER {skin + 1}/3</button>
