@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import {
-  ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Coins, Magnet, Pause, Play,
+  ArrowUp, Coins, Magnet, Pause, Play,
   RotateCcw, Shield, Sparkles, Volume2, VolumeX, Zap,
 } from "lucide-react";
 import { SubwayRunnerEngine, type RunnerHudState, type RunnerPowerUp } from "./engine";
@@ -203,7 +203,7 @@ export function SubwayRunnerGame() {
                   <div className="mx-auto mt-4 inline-flex -skew-x-12 items-center gap-4 rounded-lg border border-white/10 bg-black/25 px-4 py-2 text-left">
                     <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">BEST SCORE</div><div className="text-lg font-black tabular-nums">{formatScore(highScore)}</div></div>
                     <div className="h-7 w-px bg-white/15" />
-                    <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">TOTAL COINS</div><div className="text-lg font-black tabular-nums text-amber-200">{hud.coins}</div></div>
+                    <div className="skew-x-12"><div className="text-[8px] font-black tracking-widest text-white/45">RUN COINS</div><div className="text-lg font-black tabular-nums text-amber-200">{hud.coins}</div></div>
                   </div>
                   <div className="mt-5 flex items-center justify-center gap-2">
                     <button onClick={() => { setSkin((value) => (value + 1) % 3); engineRef.current?.cycleSkin(); }} className="rounded-full border border-white/15 bg-white/5 px-3 py-2 text-[9px] font-black tracking-widest text-white/80">RUNNER {skin + 1}/3</button>
@@ -218,7 +218,7 @@ export function SubwayRunnerGame() {
                     <div className="rounded-xl border border-white/10 bg-white/[.045] p-3"><div className="text-[8px] font-black tracking-widest text-white/45">FINAL SCORE</div><div className="mt-1 text-xl font-black tabular-nums">{formatScore(finalScore ?? hud.score)}</div></div>
                     <div className="rounded-xl border border-white/10 bg-white/[.045] p-3"><div className="text-[8px] font-black tracking-widest text-white/45">COINS</div><div className="mt-1 text-xl font-black tabular-nums text-amber-200">{hud.coins}</div></div>
                   </div>
-                  {crashed && finalScore !== null && finalScore >= highScore && <div className="mt-3 inline-flex -skew-x-12 bg-amber-300 px-3 py-1 text-[9px] font-black tracking-widest text-slate-950"><span className="skew-x-12">NEW HIGH SCORE</span></div>}
+                  {crashed && finalScore !== null && finalScore > highScore && <div className="mt-3 inline-flex -skew-x-12 bg-amber-300 px-3 py-1 text-[9px] font-black tracking-widest text-slate-950"><span className="skew-x-12">NEW HIGH SCORE</span></div>}
                   <div className="mt-3 text-[9px] font-bold tracking-widest text-white/45">PERSONAL BEST {formatScore(highScore)}</div>
                 </>
               )}
