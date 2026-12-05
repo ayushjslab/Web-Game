@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" role="img" aria-labelledby="title desc">
+<title id="title">Metro Dash 3D</title><desc id="desc">A runner sprinting through three sunlit railway tracks with an approaching metro train.</desc>
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f4b46f"/><stop offset=".58" stop-color="#e58a5c"/><stop offset="1" stop-color="#354a56"/></linearGradient>
+ <linearGradient id="train" x2="0" y2="1"><stop stop-color="#dbe6e3"/><stop offset=".5" stop-color="#8ea6a6"/><stop offset="1" stop-color="#263c48"/></linearGradient>
+ <linearGradient id="rail" x2="0" y2="1"><stop stop-color="#e0d5c0"/><stop offset="1" stop-color="#66737a"/></linearGradient>
+ <filter id="glow"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="675" fill="url(#sky)"/>
+<circle cx="920" cy="135" r="70" fill="#ffe2a1" opacity=".8"/>
+<g fill="#7c6258" opacity=".8"><path d="M0 320V220h85v100m20 0V180h70v140m40 0V245h92v75m580 0V210h75v110m30 0V170h92v150m20 0V230h90v90"/></g>
+<path d="M0 320h1200v355H0z" fill="#3c4242"/>
+<path d="M0 330l1200 0-250 345H250z" fill="#6b6258"/>
+<g stroke="#8b735c" stroke-width="14" opacity=".95">
+ <path d="M50 390h1100M30 450h1140M0 520h1200M0 595h1200M0 660h1200"/>
+</g>
+<g stroke="url(#rail)" stroke-width="15" fill="none">
+ <path d="M250 675L430 335M380 675L500 335M580 675L600 335M700 675L700 335M950 675L770 335M1080 675L840 335"/>
+</g>
+<g transform="translate(640 200)">
+ <rect x="0" y="0" width="440" height="205" rx="38" fill="url(#train)" stroke="#e7e0d2" stroke-width="8"/>
+ <path d="M0 142h440v34H0z" fill="#eaa13d"/>
+ <g fill="#203b4b" stroke="#b6c8c6" stroke-width="6"><rect x="34" y="34" width="85" height="74" rx="12"/><rect x="139" y="34" width="85" height="74" rx="12"/><rect x="244" y="34" width="85" height="74" rx="12"/><rect x="349" y="34" width="57" height="74" rx="12"/></g>
+ <circle cx="45" cy="176" r="13" fill="#ffe9a8" filter="url(#glow)"/><circle cx="395" cy="176" r="13" fill="#ffe9a8" filter="url(#glow)"/>
+</g>
+<g transform="translate(490 340)">
+ <ellipse cx="0" cy="268" rx="72" ry="18" fill="#151c22" opacity=".45"/>
+ <path d="M-30 70q-8-65 25-70 44 4 42 70l20 103h-112z" fill="#e96b3d" stroke="#f8c08a" stroke-width="6"/>
+ <circle cx="0" cy="30" r="31" fill="#b97854"/>
+ <path d="M-34 16q7-43 42-33 22 5 28 35l-42-8z" fill="#213243"/><path d="M-32 10h65v9h-65z" fill="#1b2a39"/>
+ <path d="M-32 160l-22 78 34 9 40-76M22 160l29 70-31 18-40-64" fill="#263d52" stroke="#172b3b" stroke-width="8"/>
+ <path d="M-20 239l-29 42h55l10-37M43 238l20 40h-54l-8-33" fill="#f4eee1" stroke="#243644" stroke-width="7"/>
+ <path d="M-34 75l-48 70 18 14 58-58M35 78l54 62-18 17-60-53" fill="none" stroke="#e96b3d" stroke-width="20" stroke-linecap="round"/>
+</g>
+<g fill="#ffcf48" stroke="#fff0a9" stroke-width="4" filter="url(#glow)"><circle cx="350" cy="360" r="15"/><circle cx="390" cy="320" r="15"/><circle cx="430" cy="300" r="15"/><circle cx="470" cy="320" r="15"/></g>
+<rect x="42" y="42" width="400" height="95" rx="22" fill="#152432" opacity=".82" stroke="#ffffff" stroke-opacity=".24"/>
+<text x="76" y="83" fill="#ffd17a" font-family="Arial,sans-serif" font-size="22" font-weight="700" letter-spacing="7">ENDLESS RUNNER</text>
+<text x="76" y="119" fill="#fff" font-family="Arial,sans-serif" font-size="38" font-weight="900" letter-spacing="1">METRO DASH 3D</text>
+</svg>
