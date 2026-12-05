@@ -7,7 +7,7 @@ import {
 } from "lucide-react";
 import { ChessScene, type CameraPreset, type ChessTheme } from "./chess-scene";
 import {
-  getGameStatus, getLegalMoves, getMaterialBalance, getPieceViews, type Difficulty, type LastMove,
+  chooseBotMove, getGameStatus, getLegalMoves, getMaterialBalance, getPieceViews, type Difficulty, type LastMove,
 } from "./chess-engine";
 
 type Mode = "bot" | "local";
