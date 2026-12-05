@@ -779,14 +779,12 @@ export class SubwayRunnerEngine {
         if (!safe) this.hitObstacle(obstacle);
       }
     }
-    const litCoins: Coin[] = [];
     for (const coin of this.coins) {
       if (!coin.active) continue;
       coin.z += distanceStep;
       coin.root.position.z = coin.z;
       coin.root.rotation.y += delta * 2.4;
       coin.root.position.y += Math.sin(now * 4 + coin.phase) * delta * 0.12;
-      if (litCoins.length < this.coinLights.length) litCoins.push(coin);
       const magnet = Boolean(this.activePowerUps.magnet);
       const sameLane = coin.lane === this.lane || magnet;
       const close = Math.abs(coin.z - 3.2) < (magnet ? 18 : 1.35);
@@ -797,7 +795,10 @@ export class SubwayRunnerEngine {
       if (sameLane && Math.abs(coin.z - 3.2) < 1.15 && Math.abs(coin.root.position.y - (this.vertical + 1.2)) < (this.action === "jetpack" ? 5 : 2.2)) this.collectCoin(coin);
       if (coin.z > 10) { coin.active = false; coin.root.visible = false; }
     }
-    litCoins.sort((a, b) => Math.abs(a.z - 3.2) - Math.abs(b.z - 3.2));
+    const litCoins = this.coins
+      .filter((coin) => coin.active)
+      .sort((a, b) => Math.abs(a.z - 3.2) - Math.abs(b.z - 3.2))
+      .slice(0, this.coinLights.length);
     this.coinLights.forEach((light, index) => {
       const coin = litCoins[index];
       light.intensity = coin ? 0.95 : 0;
