@@ -14,6 +14,18 @@ export const GAME_REGISTRY: GameDefinition[] = [
     featured: true,
     tags: ["strategy", "classic", "multiplayer"],
   },
+  {
+    slug: "chess-3d",
+    title: "3D Chess",
+    description: "A cinematic Three.js chess arena with full chess rules, local multiplayer, and an adaptive AI opponent.",
+    category: "puzzle",
+    dimension: "3d",
+    engine: "three",
+    status: "available",
+    thumbnail: "/games/chess-3d.webp",
+    featured: true,
+    tags: ["chess", "strategy", "3d", "ai", "multiplayer"],
+  },
 ];
 
 export function getGameBySlug(slug: string): GameDefinition | undefined {
