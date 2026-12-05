@@ -723,11 +723,12 @@ export class SubwayRunnerEngine {
     this.player.torso.rotation.x = this.action === "run" ? -0.12 : this.action === "slide" ? 0.75 : this.action === "fall" ? 1.05 : -0.22;
     this.player.head.rotation.x = Math.sin(phase * 0.5) * 0.045;
     const sprint = running && this.action === "run";
-    const swing = sprint ? Math.sin(phase) * 0.72 : 0;
+    const swing = sprint ? Math.sin(phase) * 0.72 : running ? 0 : Math.sin(now * 1.35) * 0.12;
     this.player.leftArm.upper.rotation.x = swing;
     this.player.rightArm.upper.rotation.x = -swing;
     this.player.leftArm.lower.rotation.x = -0.3 - Math.max(0, swing) * 0.4;
     this.player.rightArm.lower.rotation.x = -0.3 - Math.max(0, -swing) * 0.4;
+    if (!running && this.action === "run") this.player.torso.rotation.z = Math.sin(now * 0.7) * 0.025;
     this.player.leftLeg.upper.rotation.x = sprint ? Math.sin(phase + Math.PI) * 0.9 : 0;
     this.player.rightLeg.upper.rotation.x = sprint ? Math.sin(phase) * 0.9 : 0;
     this.player.leftLeg.lower.rotation.x = sprint ? Math.max(0, Math.sin(phase + Math.PI)) * -1.2 : 0;
