@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { RunnerAudio } from "./audio";
-import type { RunnerEngineOptions, RunnerHudState, RunnerPowerUp } from "./types";
+import type { RunnerEngineOptions, RunnerHudState, RunnerPowerUp, RunnerStatus } from "./types";
 
 const LANES = [-3.15, 0, 3.15] as const;
 const TRACK_LENGTH = 112;
@@ -238,6 +238,7 @@ export class SubwayRunnerEngine {
   private readonly dog = new THREE.Group();
   private readonly dogLegs: THREE.Mesh[] = [];
   private readonly sleepers: THREE.Mesh[] = [];
+  private readonly skyline: THREE.Group[] = [];
   private readonly coins: Coin[] = [];
   private readonly obstacles: Obstacle[] = [];
   private readonly particles: Particle[] = [];
@@ -452,9 +453,8 @@ export class SubwayRunnerEngine {
       this.obstacles.push({ root, active: false, lane: 1, z: -100, kind: "barrier", warningAt: 0 });
     }
     for (let i = 0; i < 80; i += 1) {
-      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), new THREE.MeshBasicMaterial({ color: "#d4c0a8", transparent: true, opacity: 0.8 }));
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), this.getParticleMaterial("#d4c0a8"));
       mesh.visible = false;
-      mesh.material = this.getParticleMaterial("#d4c0a8");
       this.particlesGroup.add(mesh);
       this.particles.push({ mesh, velocity: new THREE.Vector3(), life: 0, maxLife: 0.6 });
     }
@@ -658,6 +658,15 @@ export class SubwayRunnerEngine {
     }
     if (Math.random() < 0.12 + difficulty * 0.13) this.spawnPowerUp((lane + 2) % 3, z - 12);
     if (Math.random() < 0.12 + difficulty * 0.12) this.spawnObstacle((lane + 2) % 3, z - 20, "train");
+  }
+
+  private getParticleMaterial(color: string): THREE.MeshBasicMaterial {
+    let material = this.particleMaterials.get(color);
+    if (!material) {
+      material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
+      this.particleMaterials.set(color, material);
+    }
+    return material;
   }
 
   private spawnParticle(position: THREE.Vector3, color = "#e8a86e", count = 5): void {
@@ -938,6 +947,7 @@ export class SubwayRunnerEngine {
     geometries.forEach((geometry) => geometry.dispose());
     materials.forEach((material) => material.dispose());
     textures.forEach((texture) => texture.dispose());
+    this.particleMaterials.forEach((material) => material.dispose());
     this.particleMaterials.clear();
     this.renderer.dispose();
   }
