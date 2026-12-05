@@ -240,6 +240,7 @@ export class SubwayRunnerEngine {
   private readonly coins: Coin[] = [];
   private readonly obstacles: Obstacle[] = [];
   private readonly particles: Particle[] = [];
+  private readonly particleMaterials = new Map<string, THREE.MeshBasicMaterial>();
   private readonly coinLights: THREE.PointLight[] = [];
   private readonly playerLight = new THREE.PointLight("#ff9b45", 0, 5);
   private readonly trainPool: THREE.Group[] = [];
@@ -452,7 +453,9 @@ export class SubwayRunnerEngine {
     }
     for (let i = 0; i < 80; i += 1) {
       const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 6), new THREE.MeshBasicMaterial({ color: "#d4c0a8", transparent: true, opacity: 0.8 }));
-      mesh.visible = false; this.particlesGroup.add(mesh);
+      mesh.visible = false;
+      mesh.material = this.getParticleMaterial("#d4c0a8");
+      this.particlesGroup.add(mesh);
       this.particles.push({ mesh, velocity: new THREE.Vector3(), life: 0, maxLife: 0.6 });
     }
     const jetpack = new THREE.Group();
@@ -483,6 +486,55 @@ export class SubwayRunnerEngine {
     this.audio.play("start");
     this.status = "running";
     this.options.onStart();
+    this.emitHud();
+  }
+
+  restart(): void {
+    this.status = "ready";
+    this.lane = 1;
+    this.laneX = 0;
+    this.laneTarget = 0;
+    this.vertical = 0;
+    this.verticalVelocity = 0;
+    this.action = "run";
+    this.actionTimer = 0;
+    this.distance = 0;
+    this.score = 0;
+    this.coinsCollected = 0;
+    this.speed = 18;
+    this.elapsed = 0;
+    this.spawnTimer = 0;
+    this.hudTimer = 0;
+    this.stumble = 0;
+    this.shield = false;
+    this.hoverboard = false;
+    this.hoverboardGroup.visible = false;
+    this.activePowerUps = {};
+    this.audio.resetCombo();
+    this.player.root.position.set(0, 0, 3.2);
+    this.player.root.rotation.set(0, 0, 0);
+    this.player.root.scale.set(1, 1, 1);
+    this.player.torso.rotation.set(0, 0, 0);
+    this.inspector.root.position.set(-0.8, 0, 7.2);
+    this.inspector.root.rotation.set(0, 0, 0);
+    for (const coin of this.coins) {
+      coin.active = false;
+      coin.root.visible = false;
+    }
+    for (const obstacle of this.obstacles) {
+      obstacle.active = false;
+      obstacle.root.visible = false;
+    }
+    for (const group of this.powerupMeshes.values()) {
+      group.userData = {};
+      group.visible = false;
+    }
+    for (const particle of this.particles) {
+      particle.life = 0;
+      particle.mesh.visible = false;
+    }
+    this.camera.position.set(0, 6.1, 12.4);
+    this.camera.lookAt(0, 1.4, -8);
     this.emitHud();
   }
 
@@ -574,10 +626,10 @@ export class SubwayRunnerEngine {
     const types: RunnerPowerUp[] = ["jetpack", "sneakers", "magnet", "multiplier"];
     const type = types[Math.floor(Math.random() * types.length)];
     const group = this.powerupMeshes.get(type);
-    if (!group || group.parent) return;
+    if (!group || (group.userData as { active?: boolean }).active) return;
     group.userData = { type, lane, z, active: true };
     group.position.set(LANES[lane], 1.65, z);
-    this.world.add(group);
+    group.visible = true;
   }
 
   private scheduleWorld(): void {
@@ -603,7 +655,7 @@ export class SubwayRunnerEngine {
       const particle = this.particles.find((item) => item.life <= 0);
       if (!particle) return;
       particle.life = particle.maxLife = 0.35 + Math.random() * 0.45;
-      particle.mesh.material = new THREE.MeshBasicMaterial({ color, transparent: true, opacity: 0.8 });
+      particle.mesh.material = this.getParticleMaterial(color);
       particle.mesh.position.copy(position);
       particle.velocity.set((Math.random() - 0.5) * 2, Math.random() * 2.2, Math.random() * 1.2);
       particle.mesh.visible = true;
@@ -736,9 +788,9 @@ export class SubwayRunnerEngine {
       const data = group.userData as { active?: boolean; z?: number; lane?: number; type?: RunnerPowerUp };
       if (!data.active || data.z === undefined || data.lane === undefined) continue;
       data.z += distanceStep; group.position.z = data.z; group.rotation.y += delta * 1.8;
-      if (data.z > 12) { data.active = false; this.world.remove(group); continue; }
+      if (data.z > 12) { data.active = false; group.visible = false; continue; }
       if (Math.abs(data.z - 3.2) < 1.1 && data.lane === this.lane) {
-        data.active = false; this.world.remove(group);
+        data.active = false; group.visible = false;
         if (data.type) this.activatePower(data.type);
       }
     }
@@ -787,8 +839,13 @@ export class SubwayRunnerEngine {
       if (this.spawnTimer >= interval) { this.spawnTimer = 0; this.scheduleWorld(); }
       for (const [key, value] of Object.entries(this.activePowerUps) as [RunnerPowerUp, number][]) {
         const next = Math.max(0, value - delta);
-        if (next === 0) delete this.activePowerUps[key];
-        else this.activePowerUps[key] = next;
+        if (next === 0) {
+          delete this.activePowerUps[key];
+          if (key === "jetpack" && this.action === "jetpack") {
+            this.action = "jump";
+            this.verticalVelocity = -7;
+          }
+        } else this.activePowerUps[key] = next;
       }
       this.updateCharacter(delta, now);
       this.updateWorld(delta, now);
@@ -836,13 +893,25 @@ export class SubwayRunnerEngine {
     cancelAnimationFrame(this.raf);
     window.removeEventListener("resize", this.resize);
     this.audio.dispose();
+    const geometries = new Set<THREE.BufferGeometry>();
+    const materials = new Set<THREE.Material>();
+    const textures = new Set<THREE.Texture>();
     this.scene.traverse((object) => {
       if (object instanceof THREE.Mesh) {
-        object.geometry.dispose();
-        const materials = Array.isArray(object.material) ? object.material : [object.material];
-        materials.forEach((material) => material.dispose());
+        geometries.add(object.geometry);
+        const attached = Array.isArray(object.material) ? object.material : [object.material];
+        attached.forEach((material) => {
+          materials.add(material);
+          for (const value of Object.values(material)) {
+            if (value instanceof THREE.Texture) textures.add(value);
+          }
+        });
       }
     });
+    geometries.forEach((geometry) => geometry.dispose());
+    materials.forEach((material) => material.dispose());
+    textures.forEach((texture) => texture.dispose());
+    this.particleMaterials.clear();
     this.renderer.dispose();
   }
 }
