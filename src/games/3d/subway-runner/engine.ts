@@ -772,10 +772,11 @@ export class SubwayRunnerEngine {
         obstacle.warningAt = 1.35;
         this.stumble = Math.max(this.stumble, 1.35);
       }
-      if (dz < 1.2 && lateralDistance < 1.55) {
-        const safe = (obstacle.kind === "barrier" && this.action === "jump") ||
-          (obstacle.kind === "overhead" && this.action === "slide") ||
-          this.action === "jetpack" || this.vertical > 1.9;
+      const collisionWindow = obstacle.kind === "train" ? 6.8 : 1.2;
+      if (dz < collisionWindow && lateralDistance < 1.55) {
+        const safe = this.action === "jetpack" ||
+          (obstacle.kind === "barrier" && (this.action === "jump" || this.vertical > 1.9)) ||
+          (obstacle.kind === "overhead" && this.action === "slide");
         if (!safe) this.hitObstacle(obstacle);
       }
     }
