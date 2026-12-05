@@ -1,7 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play, RotateCcw, Shield, Sparkles, Volume2, Zap } from "lucide-react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Pause, Play, RotateCcw, Shield, Sparkles, Zap } from "lucide-react";
 import { SubwayRunnerEngine } from "./engine";
 import type { RunnerHudState, RunnerPowerUp } from "./types";
 
@@ -31,7 +31,6 @@ export function SubwayRunnerGame() {
   const pointerRef = useRef<{ x: number; y: number; at: number } | null>(null);
   const lastSpaceRef = useRef(0);
   const [hud, setHud] = useState<RunnerHudState>(INITIAL_HUD);
-  const [muted, setMuted] = useState(false);
   const [skin, setSkin] = useState(0);
   const [finalScore, setFinalScore] = useState<number | null>(null);
   const [highScore, setHighScore] = useState(0);
@@ -57,7 +56,6 @@ export function SubwayRunnerGame() {
       onStart: () => setFinalScore(null),
     });
     engineRef.current = engine;
-    engine.cycleSkin();
     return () => {
       engine.dispose();
       engineRef.current = null;
@@ -75,23 +73,8 @@ export function SubwayRunnerGame() {
   }, []);
 
   const restart = useCallback(() => {
-    engineRef.current?.dispose();
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const engine = new SubwayRunnerEngine(canvas, {
-      onHud: setHud,
-      onCrash: (score) => {
-        setFinalScore(score);
-        setHighScore((current) => {
-          const next = Math.max(current, score);
-          window.localStorage.setItem("subway-runner-high-score", String(next));
-          return next;
-        });
-      },
-      onStart: () => setFinalScore(null),
-    });
-    engineRef.current = engine;
-    engine.start();
+    engineRef.current?.restart();
+    engineRef.current?.start();
     setFinalScore(null);
   }, []);
 
@@ -130,11 +113,11 @@ export function SubwayRunnerGame() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [handleKeyDown]);
 
-  const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     pointerRef.current = { x: event.clientX, y: event.clientY, at: performance.now() };
   };
 
-  const onPointerUp = (event: React.PointerEvent<HTMLDivElement>) => {
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     const startPoint = pointerRef.current;
     pointerRef.current = null;
     if (!startPoint || hud.status !== "running") return;
