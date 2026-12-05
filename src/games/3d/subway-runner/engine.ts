@@ -435,9 +435,13 @@ export class SubwayRunnerEngine {
       const root = new THREE.Group();
       const coin = new THREE.Mesh(coinGeometry, this.materials.gold);
       coin.castShadow = true; root.add(coin);
-      const light = new THREE.PointLight("#ffc94b", 0.8, 3, 2); root.add(light); this.coinLights.push(light);
       root.visible = false; this.coinsGroup.add(root);
       this.coins.push({ root, active: false, lane: 1, z: -20, collected: false, phase: Math.random() * Math.PI * 2 });
+    }
+    for (let i = 0; i < 6; i += 1) {
+      const light = new THREE.PointLight("#ffc94b", 0, 4, 2);
+      this.coinsGroup.add(light);
+      this.coinLights.push(light);
     }
     for (let i = 0; i < OBSTACLE_COUNT; i += 1) {
       const root = new THREE.Group();
@@ -692,7 +696,8 @@ export class SubwayRunnerEngine {
       this.action = "fall";
       this.actionTimer = 0;
       this.status = "crashed";
-      this.options.onCrash(this.score, this.coinsCollected);
+      const finalScore = Math.floor(this.score + this.distance * 1.7) * (this.activePowerUps.multiplier ? 2 : 1);
+      this.options.onCrash(finalScore, this.coinsCollected);
       this.emitHud();
     }
   }
@@ -774,12 +779,14 @@ export class SubwayRunnerEngine {
         if (!safe) this.hitObstacle(obstacle);
       }
     }
+    const litCoins: Coin[] = [];
     for (const coin of this.coins) {
       if (!coin.active) continue;
       coin.z += distanceStep;
       coin.root.position.z = coin.z;
       coin.root.rotation.y += delta * 2.4;
       coin.root.position.y += Math.sin(now * 4 + coin.phase) * delta * 0.12;
+      if (litCoins.length < this.coinLights.length) litCoins.push(coin);
       const magnet = Boolean(this.activePowerUps.magnet);
       const sameLane = coin.lane === this.lane || magnet;
       const close = Math.abs(coin.z - 3.2) < (magnet ? 18 : 1.35);
@@ -790,6 +797,12 @@ export class SubwayRunnerEngine {
       if (sameLane && Math.abs(coin.z - 3.2) < 1.15 && Math.abs(coin.root.position.y - (this.vertical + 1.2)) < (this.action === "jetpack" ? 5 : 2.2)) this.collectCoin(coin);
       if (coin.z > 10) { coin.active = false; coin.root.visible = false; }
     }
+    litCoins.sort((a, b) => Math.abs(a.z - 3.2) - Math.abs(b.z - 3.2));
+    this.coinLights.forEach((light, index) => {
+      const coin = litCoins[index];
+      light.intensity = coin ? 0.95 : 0;
+      if (coin) light.position.copy(coin.root.position);
+    });
     for (const group of this.powerupMeshes.values()) {
       const data = group.userData as { active?: boolean; z?: number; lane?: number; type?: RunnerPowerUp };
       if (!data.active || data.z === undefined || data.lane === undefined) continue;
