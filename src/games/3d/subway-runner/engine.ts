@@ -236,6 +236,7 @@ export class SubwayRunnerEngine {
   private readonly player: ReturnType<typeof makeCharacter>;
   private readonly inspector: ReturnType<typeof makeCharacter>;
   private readonly dog = new THREE.Group();
+  private readonly dogLegs: THREE.Mesh[] = [];
   private readonly sleepers: THREE.Mesh[] = [];
   private readonly coins: Coin[] = [];
   private readonly obstacles: Obstacle[] = [];
@@ -407,7 +408,7 @@ export class SubwayRunnerEngine {
     }
     for (const x of [-0.3, 0.3]) for (const z of [-0.12, 0.2]) {
       const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.055, 0.38, 8), this.materials.rubber);
-      leg.position.set(x, 0.28, z); this.dog.add(leg);
+      leg.position.set(x, 0.28, z); this.dog.add(leg); this.dogLegs.push(leg);
     }
     this.dog.position.set(0.8, 0, 8.2);
     this.world.add(this.dog);
@@ -746,11 +747,21 @@ export class SubwayRunnerEngine {
     this.dog.position.x = this.inspector.root.position.x + 1;
     this.dog.position.z = this.inspector.root.position.z + 0.6;
     this.dog.rotation.y = Math.sin(now * 2) * 0.08;
+    this.dogLegs.forEach((leg, index) => {
+      leg.rotation.x = Math.sin(phase * 1.5 + (index % 2) * Math.PI) * 0.38;
+    });
     if (this.action === "jump" || this.action === "jetpack") {
+      this.player.leftLeg.upper.rotation.x = -0.62;
+      this.player.rightLeg.upper.rotation.x = -0.62;
+      this.player.leftLeg.lower.rotation.x = -1.05;
+      this.player.rightLeg.lower.rotation.x = -1.05;
+      this.player.leftArm.upper.rotation.x = 0.55;
+      this.player.rightArm.upper.rotation.x = 0.55;
       this.verticalVelocity -= (this.action === "jetpack" ? 0.1 : 28) * delta;
       this.vertical += this.verticalVelocity * delta;
       if (this.action === "jump" && this.vertical <= 0) {
         this.vertical = 0; this.verticalVelocity = 0; this.action = "run";
+        this.player.root.scale.y = 0.78;
         this.spawnParticle(this.player.root.position.clone().add(new THREE.Vector3(0, 0.1, 0)), "#d5b38c", 12);
       }
       if (this.action === "jetpack") this.vertical = 5.3 + Math.sin(now * 3) * 0.15;
