@@ -3,6 +3,19 @@ import type { GameDefinition } from "./types";
 /** The single source of truth for games exposed by the platform. */
 export const GAME_REGISTRY: GameDefinition[] = [
   {
+    slug: "subway-runner",
+    title: "Metro Dash 3D",
+    description: "Sprint through a sunlit railway city, dodge oncoming trains, collect coins, and activate powerful upgrades.",
+    category: "arcade",
+    dimension: "3d",
+    engine: "three",
+    status: "available",
+    thumbnail: "/games/subway-runner.webp",
+    featured: true,
+    tags: ["endless-runner", "arcade", "3d", "obstacles", "power-ups"],
+  },
+
+  {
     slug: "tic-tac-toe",
     title: "Tic Tac Toe",
     description: "Challenge an unbeatable AI or play head-to-head with a friend.",
