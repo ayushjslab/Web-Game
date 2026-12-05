@@ -77,7 +77,7 @@ function noiseTexture(kind: "gravel" | "steel" | "brick" | "concrete" | "wood" |
         const y = random() * h;
         const rx = 1 + random() * 4.8;
         const ry = 1 + random() * 3.1;
-        ctx.fillStyle = \`rgba(\${shade},\${shade * .96},\${shade * .88},.9)\`;
+        ctx.fillStyle = `rgba(${shade},${shade * .96},${shade * .88},.9)`;
         ctx.beginPath(); ctx.ellipse(x, y, rx, ry, random() * Math.PI, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "rgba(12,13,14,.22)";
         ctx.fillRect(x + rx * .25, y + ry * .25, 1.4, 1.2);
@@ -119,7 +119,7 @@ function noiseTexture(kind: "gravel" | "steel" | "brick" | "concrete" | "wood" |
     } else if (kind === "concrete") {
       for (let i = 0; i < 18000; i += 1) {
         const value = Math.floor(80 + random() * 90);
-        ctx.fillStyle = \`rgba(\${value},\${value},\${value},.15)\`;
+        ctx.fillStyle = `rgba(${value},${value},${value},.15)`;
         ctx.fillRect(random() * w, random() * h, 1 + random() * 3, 1 + random() * 3);
       }
       for (let i = 0; i < 30; i += 1) {
@@ -130,7 +130,7 @@ function noiseTexture(kind: "gravel" | "steel" | "brick" | "concrete" | "wood" |
     } else if (kind === "wood") {
       for (let y = 0; y < h; y += 1) {
         const shade = 65 + Math.sin(y * .16) * 7 + random() * 12;
-        ctx.fillStyle = \`rgba(\${shade},\${shade * .72},\${shade * .48},.5)\`;
+        ctx.fillStyle = `rgba(${shade},${shade * .72},${shade * .48},.5)`;
         ctx.fillRect(0, y, w, 1);
       }
       for (let i = 0; i < 38; i += 1) {
@@ -157,13 +157,13 @@ function noiseTexture(kind: "gravel" | "steel" | "brick" | "concrete" | "wood" |
     } else if (kind === "gravel") {
       for (let i = 0; i < 12000; i += 1) {
         const shade = 70 + random() * 120;
-        ctx.fillStyle = \`rgb(\${shade},\${shade},\${shade})\`;
+        ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
         ctx.beginPath(); ctx.ellipse(random() * w, random() * h, 1 + random() * 4, 1 + random() * 3, random() * 3, 0, Math.PI * 2); ctx.fill();
       }
     } else {
       for (let i = 0; i < 7000; i += 1) {
         const shade = 95 + random() * 90;
-        ctx.fillStyle = \`rgba(\${shade},\${shade},\${shade},.4)\`;
+        ctx.fillStyle = `rgba(${shade},${shade},${shade},.4)`;
         ctx.fillRect(random() * w, random() * h, 1 + random() * 3, 1 + random() * 3);
       }
       if (kind === "steel") for (let x = 0; x < w; x += 42) { ctx.fillStyle = "#a0a0a0"; ctx.fillRect(x, 0, 3, h); }
@@ -178,7 +178,7 @@ function noiseTexture(kind: "gravel" | "steel" | "brick" | "concrete" | "wood" |
     ctx.fillStyle = values[kind]; ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 8500; i += 1) {
       const v = Math.floor(random() * 65);
-      ctx.fillStyle = \`rgba(\${v},\${v},\${v},.16)\`;
+      ctx.fillStyle = `rgba(${v},${v},${v},.16)`;
       ctx.fillRect(random() * w, random() * h, 1 + random() * 3, 1 + random() * 2);
     }
   }, seed + 31, width, height, false);
