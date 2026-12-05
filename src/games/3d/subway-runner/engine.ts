@@ -761,10 +761,16 @@ export class SubwayRunnerEngine {
       obstacle.root.position.z = obstacle.z;
       if (obstacle.z > 12) { obstacle.active = false; obstacle.root.visible = false; }
       const dz = Math.abs(obstacle.z - 3.2);
-      if (dz < 1.2 && obstacle.lane === this.lane) {
+      if (obstacle.warningAt > 0) obstacle.warningAt = Math.max(0, obstacle.warningAt - delta);
+      const lateralDistance = Math.abs(this.laneX - LANES[obstacle.lane]);
+      if (dz < 2.1 && lateralDistance >= 1.55 && lateralDistance < 2.35 && obstacle.warningAt === 0) {
+        obstacle.warningAt = 1.35;
+        this.stumble = Math.max(this.stumble, 1.35);
+      }
+      if (dz < 1.2 && lateralDistance < 1.55) {
         const safe = (obstacle.kind === "barrier" && this.action === "jump") ||
           (obstacle.kind === "overhead" && this.action === "slide") ||
-          (this.action === "jetpack" || this.vertical > 1.9);
+          this.action === "jetpack" || this.vertical > 1.9;
         if (!safe) this.hitObstacle(obstacle);
       }
     }
