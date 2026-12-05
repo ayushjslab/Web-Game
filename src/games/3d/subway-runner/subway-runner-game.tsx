@@ -28,7 +28,7 @@ function PowerIcon({ type }: { type: RunnerPowerUp }) {
 export function SubwayRunnerGame() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<SubwayRunnerEngine | null>(null);
-  const pointerRef = useRef<{ x: number; y: number; at: number } | null>(null);
+  const pointerRef = useRef<{ x: number; y: number } | null>(null);
   const lastSpaceRef = useRef(0);
   const [hud, setHud] = useState<RunnerHudState>(INITIAL_HUD);
   const [skin, setSkin] = useState(0);
@@ -120,7 +120,7 @@ export function SubwayRunnerGame() {
   }, [handleKeyDown]);
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    pointerRef.current = { x: event.clientX, y: event.clientY, at: performance.now() };
+    pointerRef.current = { x: event.clientX, y: event.clientY };
   };
 
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
