@@ -32,7 +32,6 @@ export class RunnerAudio {
       }
       if (this.context.state === "suspended") void this.context.resume();
       this.unlocked = true;
-      this.play("start");
     } catch {
       this.unlocked = false;
     }
