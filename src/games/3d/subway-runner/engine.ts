@@ -295,13 +295,13 @@ export class SubwayRunnerEngine {
     this.addLighting();
     this.buildEnvironment();
     this.player = makeCharacter(this.materials);
-    this.player.root.position.set(0, 0, 3.2);
+    this.player.root.position.set(0, 0.35, 3.2);
     this.world.add(this.player.root);
     this.playerLight.position.set(0, 2.2, 3.1);
     this.world.add(this.playerLight);
     this.inspector = makeCharacter(this.materials, true);
     this.inspector.root.scale.setScalar(0.78);
-    this.inspector.root.position.set(-0.8, 0, 7.2);
+    this.inspector.root.position.set(-0.8, 0.35, 7.2);
     this.world.add(this.inspector.root);
     this.buildDog();
     this.buildHoverboard();
@@ -519,7 +519,7 @@ export class SubwayRunnerEngine {
     this.player.root.rotation.set(0, 0, 0);
     this.player.root.scale.set(1, 1, 1);
     this.player.torso.rotation.set(0, 0, 0);
-    this.inspector.root.position.set(-0.8, 0, 7.2);
+    this.inspector.root.position.set(-0.8, 0.35, 7.2);
     this.inspector.root.rotation.set(0, 0, 0);
     for (const coin of this.coins) {
       coin.active = false;
@@ -718,7 +718,7 @@ export class SubwayRunnerEngine {
     const running = this.status === "running";
     const phase = now * (7.5 + this.speed * 0.22);
     this.player.root.position.x = this.laneX;
-    this.player.root.position.y = this.vertical;
+    this.player.root.position.y = this.vertical + 0.35;
     this.player.root.rotation.z = THREE.MathUtils.damp(this.player.root.rotation.z, (this.laneTarget - this.laneX) * -0.09, 8, delta);
     this.player.torso.rotation.x = this.action === "run" ? -0.12 : this.action === "slide" ? 0.75 : this.action === "fall" ? 1.05 : -0.22;
     this.player.head.rotation.x = Math.sin(phase * 0.5) * 0.045;
