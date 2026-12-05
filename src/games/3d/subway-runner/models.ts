@@ -206,11 +206,14 @@ export function createTrackSegment(materials: RunnerMaterials, length = 36): THR
   const group = new THREE.Group();
   const bed = new THREE.Mesh(new THREE.BoxGeometry(9.2, .38, length), materials.gravel);
   bed.position.y = -.23; bed.receiveShadow = true; group.add(bed);
-  for (const x of [-1.45, 1.45]) {
-    const rail = new THREE.Mesh(new THREE.BoxGeometry(.16, .19, length), materials.rail);
-    rail.position.set(x, .06, 0); rail.castShadow = true; group.add(rail);
-    const inner = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, length), materials.glow);
-    inner.position.set(x, .165, 0); group.add(inner);
+  for (const lane of [-3.1, 0, 3.1]) {
+    for (const offset of [-1.05, 1.05]) {
+      const x = lane + offset;
+      const rail = new THREE.Mesh(new THREE.BoxGeometry(.14, .19, length), materials.rail);
+      rail.position.set(x, .06, 0); rail.castShadow = true; group.add(rail);
+      const inner = new THREE.Mesh(new THREE.BoxGeometry(.035, .035, length), materials.glow);
+      inner.position.set(x, .165, 0); group.add(inner);
+    }
   }
   const sleeperGeometry = new THREE.BoxGeometry(6.2, .17, .36);
   for (let z = -length / 2 + .2; z < length / 2; z += 1.15) {
