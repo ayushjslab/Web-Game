@@ -45,7 +45,7 @@ export function SubwayRunnerGame() {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const engine = new SubwayRunnerEngine(canvas, {
-      onHud: (next) => setHud((current) => ({ ...next, highScore: Math.max(current.highScore, highScore) })),
+      onHud: (next) => setHud(next),
       onCrash: (score) => {
         setFinalScore(score);
         setHighScore((current) => {
