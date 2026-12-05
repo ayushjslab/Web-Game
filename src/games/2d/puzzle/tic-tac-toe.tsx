@@ -109,7 +109,6 @@ export function TicTacToe() {
     setBoard(Array(9).fill(null));
     setWinner(null);
     setTurn("X");
-    setThinking(false);
     setScores(EMPTY_SCORES);
     setRound(1);
   }

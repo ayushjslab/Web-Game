@@ -249,7 +249,7 @@ export class ChessScene {
   }
 
   setPieces(pieces: PieceView[], lastMove?: LastMove | null): void {
-    const desired = new Map(pieces.map((piece) => [piece.square, piece]));
+    const desired = new Map<string, PieceView>(pieces.map((piece) => [piece.square, piece]));
     if (lastMove) {
       const moving = this.pieceGroups.get(lastMove.from);
       if (moving) {

@@ -1,12 +1,17 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { GameCard } from "@/components/games/game-card";
-import { getGameCategory } from "@/features/games/categories";
+import { GAME_CATEGORIES, getGameCategory } from "@/features/games/categories";
 import { getGamesByCategory } from "@/features/games/registry";
 
 interface CategoryPageProps {
   params: Promise<{ slug: string }>;
+}
+
+export function generateStaticParams() {
+  return GAME_CATEGORIES.map((category) => ({ slug: category.slug }));
 }
 
 export async function generateMetadata({ params }: CategoryPageProps): Promise<Metadata> {
@@ -18,7 +23,7 @@ export async function generateMetadata({ params }: CategoryPageProps): Promise<M
   };
 }
 
-export default async function CategoryPage({ params }: CategoryPageProps) {
+async function CategoryContent({ params }: CategoryPageProps) {
   const { slug } = await params;
   const category = getGameCategory(slug);
   if (!category) notFound();
@@ -26,10 +31,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
   const games = getGamesByCategory(category.slug);
 
   return (
-    <main className="mx-auto w-full max-w-7xl px-6 py-12">
-      <Link href="/games" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
-        ← All games
-      </Link>
+    <>
       <div className="mb-10 mt-6 space-y-3">
         <p className="text-sm font-semibold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
           Game category
@@ -54,6 +56,19 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
           </p>
         </div>
       )}
+    </>
+  );
+}
+
+export default function CategoryPage({ params }: CategoryPageProps) {
+  return (
+    <main className="mx-auto w-full max-w-7xl px-6 py-12">
+      <Link href="/games" className="text-sm font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400">
+        ← All games
+      </Link>
+      <Suspense fallback={<div className="mt-6 h-40 animate-pulse rounded-2xl bg-zinc-100 dark:bg-zinc-900" />}>
+        <CategoryContent params={params} />
+      </Suspense>
     </main>
   );
 }
