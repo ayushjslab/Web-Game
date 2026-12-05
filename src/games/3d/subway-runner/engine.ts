@@ -66,7 +66,7 @@ export class SubwayRunnerEngine {
   private raf = 0;
   private disposed = false;
   private status: RunnerStatus = "ready";
-  private action: "run" | "jump" | "slide" | "jetpack" | "fall" = "run";
+  private action: "run" | "jump" | "slide" | "jetpack" | "fall" | "roof" = "run";
   private laneTarget = 1;
   private laneX = 0;
   private vertical = 0;
@@ -272,6 +272,7 @@ export class SubwayRunnerEngine {
 
   jump(): void {
     if (this.status !== "running" || this.action === "jump" || this.action === "jetpack") return;
+    if (this.action === "roof") this.ridingTrain = null;
     this.action = "jump"; this.verticalVelocity = this.powerTimes.sneakers ? 17 : 13.2;
     this.audio.play("jump");
   }
@@ -334,7 +335,7 @@ export class SubwayRunnerEngine {
     } else {
       const obstacle = this.obstacles.find((item) => !item.active);
       if (obstacle) {
-      obstacle.active = true; obstacle.lane = lane; obstacle.z = -112;
+        obstacle.active = true; obstacle.lane = lane; obstacle.z = -112;
         obstacle.root.position.set(LANES[lane], 0, obstacle.z); obstacle.root.visible = true;
       }
     }
