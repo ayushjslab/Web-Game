@@ -260,13 +260,24 @@ export class ChessScene {
     return new THREE.Vector3((col - 3.5) * TILE, 0.05, (row - 3.5) * TILE);
   }
 
+  private cancelPieceMove(group: THREE.Group): void {
+    const frame = this.pieceMoveFrames.get(group.uuid);
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    this.pieceMoveFrames.delete(group.uuid);
+  }
+
   setPieces(pieces: PieceView[], lastMove?: LastMove | null): void {
     const desired = new Map<string, PieceView>(pieces.map((piece) => [piece.square, piece]));
     if (lastMove) {
       const moving = this.pieceGroups.get(lastMove.from);
       if (moving) {
         const captured = this.pieceGroups.get(lastMove.to);
-        if (captured) { this.piecesGroup.remove(captured); this.disposeObject(captured); this.pieceGroups.delete(lastMove.to); }
+        if (captured) {
+          this.cancelPieceMove(captured);
+          this.piecesGroup.remove(captured);
+          this.disposeObject(captured);
+          this.pieceGroups.delete(lastMove.to);
+        }
         this.pieceGroups.delete(lastMove.from);
         this.pieceGroups.set(lastMove.to, moving);
         moving.userData.square = lastMove.to;
@@ -277,14 +288,21 @@ export class ChessScene {
     }
     for (const [square, group] of this.pieceGroups) {
       if (!desired.has(square)) {
-        this.piecesGroup.remove(group); this.disposeObject(group); this.pieceGroups.delete(square);
+        this.cancelPieceMove(group);
+        this.piecesGroup.remove(group);
+        this.disposeObject(group);
+        this.pieceGroups.delete(square);
       }
     }
     for (const [square, piece] of desired) {
       const existing = this.pieceGroups.get(square);
       const key = `${piece.color}-${piece.type}`;
       if (existing && existing.userData.pieceKey === key) continue;
-      if (existing) { this.piecesGroup.remove(existing); this.disposeObject(existing); }
+      if (existing) {
+        this.cancelPieceMove(existing);
+        this.piecesGroup.remove(existing);
+        this.disposeObject(existing);
+      }
       const group = makePiece(piece, PALETTES[this.theme]);
       group.position.copy(this.squarePosition(square));
       this.piecesGroup.add(group); this.pieceGroups.set(square, group);
@@ -380,6 +398,7 @@ export class ChessScene {
     this.boardGroup.clear(); this.squares.clear();
     this.buildBoard();
     for (const [square, group] of this.pieceGroups) {
+      this.cancelPieceMove(group);
       const old = group.userData.pieceKey as string;
       const [color, type] = old.split("-");
       const replacement = makePiece({ square: square as PieceView["square"], color: color as "w" | "b", type: type as PieceView["type"] }, PALETTES[theme]);
