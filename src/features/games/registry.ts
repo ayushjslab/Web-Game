@@ -10,7 +10,7 @@ export const GAME_REGISTRY: GameDefinition[] = [
     dimension: "3d",
     engine: "three",
     status: "available",
-    thumbnail: "/games/subway-runner.webp",
+    thumbnail: "/games/subway-runner.svg",
     featured: true,
     tags: ["endless-runner", "arcade", "3d", "obstacles", "power-ups"],
   },
