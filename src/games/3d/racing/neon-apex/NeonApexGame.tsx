@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { TouchEvent } from "react";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Gauge, Pause, Play, RotateCcw, Trophy, Zap } from "lucide-react";
 
 type Phase = "ready" | "running" | "paused" | "crashed";
@@ -243,8 +244,8 @@ export function NeonApexGame() {
     };
   }, []);
 
-  const touchStart = (event: React.TouchEvent<HTMLCanvasElement>) => { engine.current.touchX = event.touches[0]?.clientX ?? null; };
-  const touchEnd = (event: React.TouchEvent<HTMLCanvasElement>) => {
+  const touchStart = (event: TouchEvent<HTMLCanvasElement>) => { engine.current.touchX = event.touches[0]?.clientX ?? null; };
+  const touchEnd = (event: TouchEvent<HTMLCanvasElement>) => {
     const startX = engine.current.touchX, endX = event.changedTouches[0]?.clientX;
     if (startX !== null && endX !== undefined && Math.abs(endX - startX) > 24) steer(endX > startX ? 1 : -1);
     engine.current.touchX = null;
@@ -301,7 +302,7 @@ export function NeonApexGame() {
                 <button onClick={() => steer(-1)} className="grid h-12 place-items-center rounded-xl border border-white/10 bg-white/[.05] text-slate-200 active:bg-cyan-300 active:text-black"><ArrowLeft size={18} /></button>
                 <button onClick={pause} className="grid h-12 place-items-center rounded-xl border border-white/10 bg-white/[.05] text-slate-200 active:bg-cyan-300 active:text-black"><Pause size={16} /></button>
                 <button onClick={() => steer(1)} className="grid h-12 place-items-center rounded-xl border border-white/10 bg-white/[.05] text-slate-200 active:bg-cyan-300 active:text-black"><ArrowRight size={18} /></button>
-                <span /><button onPointerDown={() => engine.current.keys.add(" ")} onPointerUp={() => engine.current.keys.delete(" ")} onPointerLeave={() => engine.current.keys.delete(" ")} className="grid h-12 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-300 active:bg-cyan-300 active:text-black"><Zap size={18} /></button><span />
+                <button onPointerDown={() => engine.current.keys.add("arrowdown")} onPointerUp={() => engine.current.keys.delete("arrowdown")} onPointerLeave={() => engine.current.keys.delete("arrowdown")} className="grid h-12 place-items-center rounded-xl border border-white/10 bg-white/[.05] text-slate-200 active:bg-cyan-300 active:text-black"><ArrowDown size={18} /></button><button onPointerDown={() => engine.current.keys.add(" ")} onPointerUp={() => engine.current.keys.delete(" ")} onPointerLeave={() => engine.current.keys.delete(" ")} className="grid h-12 place-items-center rounded-xl border border-cyan-300/20 bg-cyan-300/10 text-cyan-300 active:bg-cyan-300 active:text-black"><Zap size={18} /></button><span />
               </div>
               <p className="mt-3 text-center text-[9px] font-semibold uppercase tracking-widest text-slate-600">Swipe on track · Tap arrows on mobile</p>
             </div>
