@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" fill="none">
+<defs>
+  <linearGradient id="bg" x1="600" y1="0" x2="600" y2="675" gradientUnits="userSpaceOnUse"><stop stop-color="#101a36"/><stop offset="1" stop-color="#060911"/></linearGradient>
+  <linearGradient id="road" x1="600" y1="260" x2="600" y2="675" gradientUnits="userSpaceOnUse"><stop stop-color="#303c51"/><stop offset="1" stop-color="#111827"/></linearGradient>
+  <linearGradient id="car" x1="600" y1="385" x2="600" y2="610" gradientUnits="userSpaceOnUse"><stop stop-color="#8bf1ff"/><stop offset="1" stop-color="#08a6d6"/></linearGradient>
+  <filter id="glow"><feGaussianBlur stdDeviation="18" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="675" fill="url(#bg)"/>
+<circle cx="600" cy="290" r="270" fill="#0caed0" fill-opacity=".13"/>
+<path d="M0 355 100 245h90L70 355H0Zm1200 0-100-110h-90l120 110h70Z" fill="#172849"/>
+<path d="M420 250h360l340 425H80l340-425Z" fill="url(#road)" stroke="#35dafa" stroke-opacity=".7" stroke-width="4"/>
+<path d="M600 255v420" stroke="#d7faff" stroke-opacity=".75" stroke-width="8" stroke-dasharray="34 30"/>
+<path d="m455 255-180 420M745 255l180 420" stroke="#d7faff" stroke-opacity=".45" stroke-width="5" stroke-dasharray="26 24"/>
+<g filter="url(#glow)" opacity=".9"><path d="M412 350h-35v95h35m376-95h35v95h-35" stroke="#23d7ff" stroke-width="8"/></g>
+<g transform="translate(600 485)">
+  <path d="M-100 80-88-55q4-35 30-49l30-17h56l30 17q26 14 30 49L100 80q-100 38-200 0Z" fill="url(#car)" stroke="#c9fbff" stroke-width="5"/>
+  <path d="m-64-58 20-40h88l20 40-10 48h-108l-10-48Z" fill="#10223a" stroke="#9ceeff" stroke-width="4"/>
+  <path d="M-77 37h35m84 0h35" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <path d="M-76 72h28m96 0h28" stroke="#ff486c" stroke-width="12" stroke-linecap="round"/>
+</g>
+<text x="68" y="92" fill="#fff" font-family="Arial,sans-serif" font-size="54" font-weight="900" letter-spacing="7">NEON <tspan fill="#35dafa">APEX</tspan></text>
+<text x="72" y="132" fill="#a8b7d2" font-family="Arial,sans-serif" font-size="17" letter-spacing="6">ARCADE RACING / MIDNIGHT CIRCUIT</text>
+</svg>
