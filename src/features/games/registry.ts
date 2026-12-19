@@ -3,6 +3,19 @@ import type { GameDefinition } from "./types";
 /** The single source of truth for games exposed by the platform. */
 export const GAME_REGISTRY: GameDefinition[] = [
   {
+    slug: "neon-apex",
+    title: "Neon Apex",
+    description: "Race through a neon-lit highway, dodge traffic, collect credits, and unleash nitro in this arcade racing challenge.",
+    category: "racing",
+    dimension: "3d",
+    engine: "custom",
+    status: "available",
+    thumbnail: "/games/neon-apex.svg",
+    featured: true,
+    tags: ["racing", "arcade", "cars", "nitro", "high-score", "3d"],
+  },
+
+  {
     slug: "subway-runner",
     title: "Metro Dash 3D",
     description: "Sprint through a sunlit railway city, dodge oncoming trains, collect coins, and activate powerful upgrades.",
